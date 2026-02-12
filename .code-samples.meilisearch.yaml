@@ -1077,6 +1077,18 @@ update_search_cutoff_1: |-
   let task = try await self.client.index("movies").updateSearchCutoffMs(150)
 reset_search_cutoff_1: |-
   let task = try await self.client.index("movies").resetSearchCutoffMs()
+get_facet_search_settings_1: |-
+  let facetSearch = try await self.client.index("books").getFacetSearch()
+update_facet_search_settings_1: |-
+  let task = try await self.client.index("books").updateFacetSearch(false)
+reset_facet_search_settings_1: |-
+  let task = try await self.client.index("books").resetFacetSearch()
+get_prefix_search_settings_1: |-
+  let prefixSearch = try await self.client.index("books").getPrefixSearch()
+update_prefix_search_settings_1: |-
+  let task = try await self.client.index("books").updatePrefixSearch("disabled")
+reset_prefix_search_settings_1: |-
+  let task = try await self.client.index("books").resetPrefixSearch()
 tenant_token_guide_search_sdk_1: |-
   let frontEndClient = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: token)
 
