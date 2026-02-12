@@ -2080,6 +2080,16 @@ typo_tolerance_guide_4: |-
           print(error)
       }
   }
+typo_tolerance_guide_5: |-
+  let typoTolerance = TypoTolerance(disableOnNumbers: true)
+  client.index("movies").updateTypoTolerance(typoTolerance) { (result) in
+    switch result {
+    case .success(let task):
+      print(task)
+    case .failure(let error):
+      print(error)
+    }
+  }
 update_pagination_settings_1: |-
   client.index("books").updatePaginationSettings(Pagination(maxTotalHits: 100)) { (result) in
       switch result {
