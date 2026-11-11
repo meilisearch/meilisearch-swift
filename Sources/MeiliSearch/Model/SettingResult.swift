@@ -54,4 +54,7 @@ public struct SettingResult: Codable, Equatable {
 
   /// Prefix search behavior: "indexingTime" or "disabled"
   public let prefixSearch: String
+
+  /// Faceting settings for the current index
+  public let faceting: Faceting?
 }
