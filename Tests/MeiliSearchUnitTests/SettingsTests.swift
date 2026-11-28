@@ -672,6 +672,19 @@ class SettingsTests: XCTestCase {
     XCTAssertEqual(stubTask, update)
   }
 
+  func testWordPositionEncodesNilAsNull() throws {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+
+    let reset = String(decoding: try encoder.encode(WordPosition()), as: UTF8.self)
+    let disabled = String(decoding: try encoder.encode(WordPosition(enabled: false)), as: UTF8.self)
+    let noSettings = String(decoding: try encoder.encode(Setting()), as: UTF8.self)
+
+    XCTAssertEqual(reset, #"{"enabled":null}"#)
+    XCTAssertEqual(disabled, #"{"enabled":false}"#)
+    XCTAssertEqual(noSettings, "{}")
+  }
+
   private func buildStubSetting(from json: String) throws -> Setting {
     let data = Data(json.utf8)
     let decoder = Constants.customJSONDecoder
