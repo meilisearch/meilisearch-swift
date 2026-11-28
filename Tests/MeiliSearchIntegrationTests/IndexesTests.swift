@@ -317,4 +317,14 @@ class IndexesTests: XCTestCase {
     }
     self.wait(for: [deleteException], timeout: TESTS_TIME_OUT)
   }
+
+  func testCompactIndex() async throws {
+    let createTask = try await self.client.createIndex(uid: self.uid)
+    _ = try await self.client.waitForTask(task: createTask)
+
+    let task = try await self.client.index(self.uid).compact()
+    let result = try await self.client.waitForTask(task: task)
+    XCTAssertEqual("indexCompaction", result.type.description)
+    XCTAssertEqual(MTask.Status.succeeded, result.status)
+  }
 }

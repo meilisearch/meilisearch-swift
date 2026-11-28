@@ -36,6 +36,17 @@ extension Indexes {
   }
 
   /**
+   See `compact(_:)`
+   */
+  public func compact() async throws -> TaskInfo {
+    try await withCheckedThrowingContinuation { continuation in
+      self.compact { result in
+        continuation.resume(with: result)
+      }
+    }
+  }
+
+  /**
    See `addDocuments(documents:encoder:primaryKey:_:)`
    */
   public func addDocuments<T: Encodable>(documents: [T], encoder: JSONEncoder? = nil, primaryKey: String? = nil) async throws -> TaskInfo {

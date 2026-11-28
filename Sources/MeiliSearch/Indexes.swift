@@ -268,6 +268,30 @@ public struct Indexes {
     }
   }
 
+  /**
+   Compact the database of the index, reorganizing it so that it takes less space.
+
+   - parameter completion: The completion closure is used to notify when the server
+   completes the query request, it returns a `Result` object that contains `TaskInfo`
+   value if the request was successful, or `Error` if a failure occurred.
+   */
+  public func compact(
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+    self.request.post(api: "/indexes/\(self.uid)/compact", Data()) { result in
+      switch result {
+      case .success(let data):
+        do {
+          let task: TaskInfo = try Constants.customJSONDecoder.decode(TaskInfo.self, from: data)
+          completion(.success(task))
+        } catch {
+          completion(.failure(error))
+        }
+      case .failure(let error):
+        completion(.failure(error))
+      }
+    }
+  }
+
   // MARK: Document
 
   /**
