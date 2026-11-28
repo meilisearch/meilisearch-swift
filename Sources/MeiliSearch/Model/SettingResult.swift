@@ -57,4 +57,7 @@ public struct SettingResult: Codable, Equatable {
 
   /// Faceting settings for the current index
   public let faceting: Faceting?
+
+  /// Settings for computing word positions at indexing time (Meilisearch v1.58 and later)
+  public let wordPosition: WordPositionResult?
 }

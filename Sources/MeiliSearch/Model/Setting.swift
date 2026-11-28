@@ -63,6 +63,9 @@ public struct Setting: Codable, Equatable {
   /// Faceting settings for the current index
   public let faceting: Faceting?
 
+  /// Settings for computing word positions at indexing time
+  public let wordPosition: WordPosition?
+
   // MARK: Initializers
 
   public init(
@@ -83,7 +86,8 @@ public struct Setting: Codable, Equatable {
     searchCutoffMs: Int? = nil,
     facetSearch: Bool? = nil,
     prefixSearch: String? = nil,
-    faceting: Faceting? = nil
+    faceting: Faceting? = nil,
+    wordPosition: WordPosition? = nil
     ) {
     self.rankingRules = rankingRules
     self.searchableAttributes = searchableAttributes
@@ -103,5 +107,6 @@ public struct Setting: Codable, Equatable {
     self.facetSearch = facetSearch
     self.prefixSearch = prefixSearch
     self.faceting = faceting
+    self.wordPosition = wordPosition
   }
 }
