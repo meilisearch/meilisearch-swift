@@ -52,7 +52,10 @@ class SettingsTests: XCTestCase {
       "proximityPrecision": "byWord",
       "searchCutoffMs": null,
       "facetSearch": true,
-      "prefixSearch": "indexingTime"
+      "prefixSearch": "indexingTime",
+      "wordPosition": {
+        "enabled": true
+      }
     }
     """
 
@@ -738,6 +741,53 @@ class SettingsTests: XCTestCase {
 
     // Start the test with the mocked server
     let update = try await self.index.resetPrefixSearch()
+    XCTAssertEqual(stubTask, update)
+  }
+
+  // MARK: Word Position
+
+  func testGetWordPosition() async throws {
+    let jsonString = """
+      {"enabled":false}
+      """
+
+    // Prepare the mock server
+    session.pushData(jsonString)
+
+    // Start the test with the mocked server
+    let wordPosition = try await self.index.getWordPosition()
+    XCTAssertFalse(wordPosition.enabled)
+  }
+
+  func testUpdateWordPosition() async throws {
+    let jsonString = """
+      {"taskUid":0,"indexUid":"movies_test","status":"enqueued","type":"settingsUpdate","enqueuedAt":"2022-07-27T19:03:50.494232841Z"}
+      """
+
+    // Prepare the mock server
+    let decoder = Constants.customJSONDecoder
+    let stubTask: TaskInfo = try decoder.decode(TaskInfo.self, from: Data(jsonString.utf8))
+
+    session.pushData(jsonString)
+    let wordPosition = WordPosition(enabled: false)
+
+    // Start the test with the mocked server
+    let update = try await self.index.updateWordPosition(wordPosition)
+    XCTAssertEqual(stubTask, update)
+  }
+
+  func testResetWordPosition() async throws {
+    let jsonString = """
+      {"taskUid":0,"indexUid":"movies_test","status":"enqueued","type":"settingsUpdate","enqueuedAt":"2022-07-27T19:03:50.494232841Z"}
+      """
+
+    // Prepare the mock server
+    let decoder = Constants.customJSONDecoder
+    let stubTask: TaskInfo = try decoder.decode(TaskInfo.self, from: Data(jsonString.utf8))
+    session.pushData(jsonString)
+
+    // Start the test with the mocked server
+    let update = try await self.index.resetWordPosition()
     XCTAssertEqual(stubTask, update)
   }
 
