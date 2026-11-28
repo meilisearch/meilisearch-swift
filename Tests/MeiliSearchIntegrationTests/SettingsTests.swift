@@ -101,7 +101,8 @@ class SettingsTests: XCTestCase {
       pagination: self.defaultPagination,
       typoTolerance: self.defaultTypoToleranceResult,
       proximityPrecision: .byWord,
-      searchCutoffMs: nil
+      searchCutoffMs: nil,
+      wordPosition: WordPositionResult(enabled: true)
     )
   }
 
@@ -1007,6 +1008,31 @@ class SettingsTests: XCTestCase {
     }
   }
 
+  // MARK: Word Position
+
+  func testWordPosition() async throws {
+    do { // GET
+      let currentValue = try await self.index.getWordPosition()
+      XCTAssertTrue(currentValue.enabled) // default value
+    }
+
+    do { // PATCH
+      let taskInfo = try await self.index.updateWordPosition(WordPosition(enabled: false))
+      _ = try await self.client.waitForTask(task: taskInfo)
+
+      let newValue = try await self.index.getWordPosition()
+      XCTAssertFalse(newValue.enabled)
+    }
+
+    do { // DELETE
+      let taskInfo = try await self.index.resetWordPosition()
+      _ = try await self.client.waitForTask(task: taskInfo)
+
+      let newValue = try await self.index.getWordPosition()
+      XCTAssertTrue(newValue.enabled) // default value
+    }
+  }
+
   // MARK: Stop words
 
   func testGetStopWords() {
@@ -1363,7 +1389,8 @@ class SettingsTests: XCTestCase {
       pagination: .init(maxTotalHits: 1000),
       typoTolerance: defaultTypoToleranceResult,
       proximityPrecision: .byWord,
-      searchCutoffMs: 200
+      searchCutoffMs: 200,
+      wordPosition: WordPositionResult(enabled: true)
     )
 
     let expectation = XCTestExpectation(description: "Update settings")
@@ -1465,7 +1492,8 @@ class SettingsTests: XCTestCase {
       pagination: .init(maxTotalHits: 500),
       typoTolerance: defaultTypoToleranceResult,
       proximityPrecision: .byWord,
-      searchCutoffMs: nil
+      searchCutoffMs: nil,
+      wordPosition: WordPositionResult(enabled: true)
     )
 
     self.index.updateSettings(newSettings) { result in

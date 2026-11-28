@@ -417,6 +417,51 @@ struct Settings {
     resetSetting(uid: uid, key: "typo-tolerance", completion: completion)
   }
 
+  // MARK: Word Position
+
+  func getWordPosition(
+    _ uid: String,
+    _ completion: @escaping (Result<WordPositionResult, Swift.Error>) -> Void) {
+
+    getSetting(uid: uid, key: "word-position", completion: completion)
+  }
+
+  func updateWordPosition(
+    _ uid: String,
+    _ setting: WordPosition,
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+
+    let data: Data
+    do {
+      data = try JSONEncoder().encode(setting)
+    } catch {
+      completion(.failure(error))
+      return
+    }
+
+    // this uses patch instead of put for networking, so shouldn't use the reusable 'updateSetting' function
+    self.request.patch(api: "/indexes/\(uid)/settings/word-position", data) { result in
+      switch result {
+      case .success(let data):
+        do {
+          let task: TaskInfo = try Constants.customJSONDecoder.decode(TaskInfo.self, from: data)
+          completion(.success(task))
+        } catch {
+          completion(.failure(error))
+        }
+      case .failure(let error):
+        completion(.failure(error))
+      }
+    }
+  }
+
+  func resetWordPosition(
+    _ uid: String,
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+
+    resetSetting(uid: uid, key: "word-position", completion: completion)
+  }
+
   // MARK: Reusable Requests
 
   func getSetting<ResponseType: Decodable>(

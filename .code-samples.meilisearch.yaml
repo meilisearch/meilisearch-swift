@@ -1056,6 +1056,12 @@ update_search_cutoff_1: |-
   let task = try await self.client.index("books").updateSearchCutoffMs(150)
 reset_search_cutoff_1: |-
   let task = try await self.client.index("books").resetSearchCutoffMs()
+get_word_position_settings_1: |-
+  let wordPosition = try await self.client.index("books").getWordPosition()
+update_word_position_settings_1: |-
+  let task = try await self.client.index("books").updateWordPosition(WordPosition(enabled: false))
+reset_word_position_settings_1: |-
+  let task = try await self.client.index("books").resetWordPosition()
 tenant_token_guide_generate_sdk_1: |-
   let apiKey = "B5KdX2MY2jV6EXfUs6scSfmC..."
   let expiresAt = Date.distantFuture

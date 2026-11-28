@@ -707,6 +707,39 @@ extension Indexes {
   }
 
   /**
+   See `getWordPosition(_:)`
+   */
+  public func getWordPosition() async throws -> WordPositionResult {
+    try await withCheckedThrowingContinuation { continuation in
+      self.getWordPosition { result in
+        continuation.resume(with: result)
+      }
+    }
+  }
+
+  /**
+   See `updateWordPosition(_:_:)`
+   */
+  public func updateWordPosition(_ wordPosition: WordPosition) async throws -> TaskInfo {
+    try await withCheckedThrowingContinuation { continuation in
+      self.updateWordPosition(wordPosition) { result in
+        continuation.resume(with: result)
+      }
+    }
+  }
+
+  /**
+   See `resetWordPosition(_:)`
+   */
+  public func resetWordPosition() async throws -> TaskInfo {
+    try await withCheckedThrowingContinuation { continuation in
+      self.resetWordPosition { result in
+        continuation.resume(with: result)
+      }
+    }
+  }
+
+  /**
    See `stats(_:)`
    */
   public func stats() async throws -> Stat {

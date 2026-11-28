@@ -48,4 +48,7 @@ public struct SettingResult: Codable, Equatable {
 
   /// Maximum duration of a search query
   public let searchCutoffMs: Int?
+
+  /// Settings for computing word positions at indexing time (Meilisearch v1.58 and later)
+  public let wordPosition: WordPositionResult?
 }
