@@ -186,4 +186,20 @@ class IndexesTests: XCTestCase {
     let task = try await self.index.delete()
     XCTAssertEqual(0, task.taskUid)
   }
+
+  func testCompactIndex() async throws {
+    let jsonString = """
+      {"taskUid":0,"indexUid":"books","status":"enqueued","type":"indexCompaction","enqueuedAt":"2022-07-21T22:05:00.976623757Z"}
+    """
+
+    // Prepare the mock server
+    session.pushData(jsonString)
+
+    // Start the test with the mocked server
+    let task = try await self.index.compact()
+    XCTAssertEqual(0, task.taskUid)
+    XCTAssertEqual("indexCompaction", task.type.description)
+    XCTAssertEqual(session.nextDataTask.request?.httpMethod, "POST")
+    XCTAssertEqual(session.nextDataTask.request?.url?.path, "/indexes/\(self.uid)/compact")
+  }
 }
