@@ -647,6 +647,8 @@ reset_displayed_attributes_1: |-
       }
   }
 
+compact_index_1: |-
+  let task = try await client.index("movies").compact()
 get_index_stats_1: |-
   client.index("movies").stats { (result) in
       switch result {
