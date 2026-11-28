@@ -1182,6 +1182,46 @@ public struct Indexes {
       self.settings.resetSetting(uid: uid, key: "search-cutoff-ms", completion: completion)
   }
 
+  // MARK: Word Position
+
+  /**
+   Get the word position settings.
+
+   - parameter completion: The completion closure is used to notify when the server
+   completes the query request, it returns a `Result` object that contains a `WordPositionResult`
+   value if the request was successful, or `Error` if a failure occurred.
+   */
+  public func getWordPosition(
+    _ completion: @escaping (Result<WordPositionResult, Swift.Error>) -> Void) {
+    self.settings.getWordPosition(self.uid, completion)
+  }
+
+  /**
+   Update the word position settings.
+
+   - parameter wordPosition: An object containing the word position settings for the `Index`.
+   - parameter completion: The completion closure is used to notify when the server
+   completes the query request, it returns a `Result` object that contains `TaskInfo`
+   value if the request was successful, or `Error` if a failure occurred.
+   */
+  public func updateWordPosition(
+    _ wordPosition: WordPosition,
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+    self.settings.updateWordPosition(self.uid, wordPosition, completion)
+  }
+
+  /**
+   Reset the word position settings.
+
+   - parameter completion: The completion closure is used to notify when the server
+   completes the query request, it returns a `Result` object that contains `TaskInfo`
+   value if the request was successful, or `Error` if a failure occurred.
+   */
+  public func resetWordPosition(
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+    self.settings.resetWordPosition(self.uid, completion)
+  }
+
   // MARK: Stats
 
   /**
