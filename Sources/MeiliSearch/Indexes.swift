@@ -282,6 +282,7 @@ public struct Indexes {
    - parameter documents:  The documents to add in Meilisearch.
    - parameter encoder:    The data structure of your documents.
    - parameter primaryKey: The primary key of a document.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the update request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
@@ -290,12 +291,14 @@ public struct Indexes {
     documents: [T],
     encoder: JSONEncoder? = nil,
     primaryKey: String? = nil,
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) where T: Encodable {
     self.documents.add(
       self.uid,
       documents,
       encoder,
       primaryKey,
+      customMetadata,
       completion)
   }
 
@@ -310,6 +313,7 @@ public struct Indexes {
 
    - parameter documents:  The document data (JSON) to be processed.
    - parameter primaryKey: The primary key of a document.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the update request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
@@ -317,11 +321,13 @@ public struct Indexes {
   public func addDocuments(
     documents: Data,
     primaryKey: String? = nil,
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
     self.documents.add(
       self.uid,
       documents,
       primaryKey,
+      customMetadata,
       completion)
   }
 
@@ -337,6 +343,7 @@ public struct Indexes {
    - parameter documents:  The documents to update in Meilisearch.
    - parameter encoder:    The data structure of your documents.
    - parameter primaryKey: The primary key of a document.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the update request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
@@ -345,12 +352,14 @@ public struct Indexes {
     documents: [T],
     encoder: JSONEncoder? = nil,
     primaryKey: String? = nil,
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) where T: Encodable {
     self.documents.update(
       self.uid,
       documents,
       encoder,
       primaryKey,
+      customMetadata,
       completion)
   }
 
@@ -365,6 +374,7 @@ public struct Indexes {
 
    - parameter documents: The document data (JSON) to be processed.
    - parameter primaryKey: The primary key of a document.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the update request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
@@ -372,11 +382,13 @@ public struct Indexes {
   public func updateDocuments(
     documents: Data,
     primaryKey: String? = nil,
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
     self.documents.update(
       self.uid,
       documents,
       primaryKey,
+      customMetadata,
       completion
     )
   }
@@ -434,46 +446,53 @@ public struct Indexes {
    Delete a document on the index based on the provided document identifier.
 
    - parameter documentId: The document identifier of the document.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the delete request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
    */
   public func deleteDocument(
     _ documentId: String,
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
-    self.documents.delete(self.uid, documentId, completion)
+    self.documents.delete(self.uid, documentId, customMetadata, completion)
   }
 
   /**
    Delete all documents on the index.
 
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the delete request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
    */
   public func deleteAllDocuments(
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
-    self.documents.deleteAll(self.uid, completion)
+    self.documents.deleteAll(self.uid, customMetadata, completion)
   }
 
   /**
    Delete a selection of documents based on array of document `identifiers`'s.
 
    - parameter documentIds: The array of unique identifier for the document to be deleted.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the delete request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
    */
   public func deleteBatchDocuments(
     _ documentIds: [String],
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
-    self.documents.deleteBatch(self.uid, documentIds, completion)
+    self.documents.deleteBatch(self.uid, documentIds, customMetadata, completion)
   }
 
   /**
    Delete a selection of documents based on array of document `identifiers`'s.
 
    - parameter documentIds: The array of unique identifier for the document to be deleted.
+   - parameter customMetadata: Optional metadata to attach to the document task.
    - parameter completion: The completion closure is used to notify when the server
    completes the delete request, it returns a `Result` object that contains `TaskInfo`
    value. If the request was successful or `Error` if a failure occurred.
@@ -481,9 +500,10 @@ public struct Indexes {
   @available(*, deprecated, message: "Please use string values for `documentIds` instead of integers.")
   public func deleteBatchDocuments(
     _ documentIds: [Int],
+    customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
     let documentIdStrings = documentIds.map { String($0) }
-    self.documents.deleteBatch(self.uid, documentIdStrings, completion)
+    self.documents.deleteBatch(self.uid, documentIdStrings, customMetadata, completion)
   }
 
   // MARK: Search

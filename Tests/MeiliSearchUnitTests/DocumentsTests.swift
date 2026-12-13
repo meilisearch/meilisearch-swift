@@ -50,6 +50,31 @@ class DocumentsTests: XCTestCase {
 
     let update = try await self.index.addDocuments(documents: [movie], primaryKey: "id")
     XCTAssertEqual(stubTask.taskUid, update.taskUid)
+    XCTAssertEqual(session.lastURL?.query, "primaryKey=id")
+  }
+
+  func testAddAndUpdateDocumentsWithCustomMetadata() async throws {
+    let jsonString = """
+      {"taskUid":0,"indexUid":"movies_test","status":"enqueued","type":"documentAdditionOrUpdate","enqueuedAt":"2022-07-21T21:47:50.565717794Z"}
+      """
+    let documents = [["id": 1]]
+    let data = try JSONEncoder().encode(documents)
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.addDocuments(documents: documents, primaryKey: "id", customMetadata: "café + tea&x=1")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=caf%C3%A9%20%2B%20tea%26x%3D1&primaryKey=id")
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.addDocuments(documents: data, customMetadata: "import")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=import")
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.updateDocuments(documents: documents, customMetadata: "sync")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=sync")
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.updateDocuments(documents: data, primaryKey: "id", customMetadata: "update")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=update&primaryKey=id")
   }
 
   func testAddDataDocuments() async throws {
@@ -230,6 +255,25 @@ class DocumentsTests: XCTestCase {
     // Start the test with the mocked server
     let update = try await self.index.deleteDocument(identifier)
     XCTAssertEqual(stubTask, update)
+    XCTAssertNil(session.lastURL?.query)
+  }
+
+  func testDeleteDocumentsWithCustomMetadata() async throws {
+    let jsonString = """
+      {"taskUid":0,"indexUid":"movies_test","status":"enqueued","type":"documentDeletion","enqueuedAt":"2022-07-21T21:47:50.565717794Z"}
+      """
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.deleteDocument("1", customMetadata: "remove")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=remove")
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.deleteBatchDocuments(["2", "3"], customMetadata: "batch")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=batch")
+
+    session.pushData(jsonString, code: 202)
+    _ = try await index.deleteAllDocuments(customMetadata: "clear")
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=clear")
   }
 
   func testDeleteAllDocuments() async throws {
@@ -274,7 +318,7 @@ class DocumentsTests: XCTestCase {
 
     // Start the test with the mocked server
     let expectation = XCTestExpectation(description: "Delete all Movies documents")
-    self.index.deleteBatchDocuments(documentsIdentifiers) { result in
+    self.index.deleteBatchDocuments(documentsIdentifiers, customMetadata: "batch") { result in
       switch result {
       case .success(let update):
         XCTAssertEqual(stubTask, update)
@@ -285,5 +329,6 @@ class DocumentsTests: XCTestCase {
     }
 
     self.wait(for: [expectation], timeout: TESTS_TIME_OUT)
+    XCTAssertEqual(session.lastURL?.query, "customMetadata=batch")
   }
 }

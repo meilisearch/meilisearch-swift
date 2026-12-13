@@ -58,6 +58,7 @@ class DocumentsTests: XCTestCase {
           case .success(let task):
             XCTAssertEqual("documentAdditionOrUpdate", task.type.description)
             XCTAssertEqual(MTask.Status.succeeded, task.status)
+            XCTAssertNil(task.customMetadata)
             if case .documentAdditionOrUpdate(let details) = task.details {
               XCTAssertEqual(8, details.indexedDocuments)
               XCTAssertEqual(8, details.receivedDocuments)
@@ -78,6 +79,13 @@ class DocumentsTests: XCTestCase {
       }
     }
     self.wait(for: [expectation], timeout: TESTS_TIME_OUT)
+  }
+
+  func testDocumentTaskCustomMetadata() async throws {
+    let metadata = "café + tea&x=1"
+    let task = try await index.addDocuments(documents: movies, primaryKey: "id", customMetadata: metadata).wait(on: client)
+    XCTAssertEqual(task.status, .succeeded)
+    XCTAssertEqual(task.customMetadata, metadata)
   }
 
   func testAddDocumentsWithNoPrimaryKey() {

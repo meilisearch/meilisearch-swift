@@ -36,44 +36,44 @@ extension Indexes {
   }
 
   /**
-   See `addDocuments(documents:encoder:primaryKey:_:)`
+   See `addDocuments(documents:encoder:primaryKey:customMetadata:_:)`
    */
-  public func addDocuments<T: Encodable>(documents: [T], encoder: JSONEncoder? = nil, primaryKey: String? = nil) async throws -> TaskInfo {
+  public func addDocuments<T: Encodable>(documents: [T], encoder: JSONEncoder? = nil, primaryKey: String? = nil, customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.addDocuments(documents: documents, encoder: encoder, primaryKey: primaryKey) { result in
+      self.addDocuments(documents: documents, encoder: encoder, primaryKey: primaryKey, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
   }
 
   /**
-   See `addDocuments(documents:primaryKey:_:)`
+   See `addDocuments(documents:primaryKey:customMetadata:_:)`
    */
-  public func addDocuments(documents: Data, primaryKey: String? = nil) async throws -> TaskInfo {
+  public func addDocuments(documents: Data, primaryKey: String? = nil, customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.addDocuments(documents: documents, primaryKey: primaryKey) { result in
+      self.addDocuments(documents: documents, primaryKey: primaryKey, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
   }
 
   /**
-   See `updateDocuments(documents:encoder:primaryKey:_:)`
+   See `updateDocuments(documents:encoder:primaryKey:customMetadata:_:)`
    */
-  public func updateDocuments<T: Encodable>(documents: [T], encoder: JSONEncoder? = nil, primaryKey: String? = nil) async throws -> TaskInfo {
+  public func updateDocuments<T: Encodable>(documents: [T], encoder: JSONEncoder? = nil, primaryKey: String? = nil, customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.updateDocuments(documents: documents, encoder: encoder, primaryKey: primaryKey) { result in
+      self.updateDocuments(documents: documents, encoder: encoder, primaryKey: primaryKey, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
   }
 
   /**
-   See `updateDocuments(documents:primaryKey:_:)`
+   See `updateDocuments(documents:primaryKey:customMetadata:_:)`
    */
-  public func updateDocuments(documents: Data, primaryKey: String? = nil) async throws -> TaskInfo {
+  public func updateDocuments(documents: Data, primaryKey: String? = nil, customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.updateDocuments(documents: documents, primaryKey: primaryKey) { result in
+      self.updateDocuments(documents: documents, primaryKey: primaryKey, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
@@ -113,33 +113,33 @@ extension Indexes {
   }
 
   /**
-   See `deleteDocument(_:_:)`
+   See `deleteDocument(_:customMetadata:_:)`
    */
-  public func deleteDocument(_ documentId: String) async throws -> TaskInfo {
+  public func deleteDocument(_ documentId: String, customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.deleteDocument(documentId) { result in
+      self.deleteDocument(documentId, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
   }
 
   /**
-   See `deleteAllDocuments(_:)`
+   See `deleteAllDocuments(customMetadata:_:)`
    */
-  public func deleteAllDocuments() async throws -> TaskInfo {
+  public func deleteAllDocuments(customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.deleteAllDocuments { result in
+      self.deleteAllDocuments(customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
   }
 
   /**
-   See `deleteBatchDocuments(_:_:)`
+   See `deleteBatchDocuments(_:customMetadata:_:)`
    */
-  public func deleteBatchDocuments(_ documentIds: [String]) async throws -> TaskInfo {
+  public func deleteBatchDocuments(_ documentIds: [String], customMetadata: String? = nil) async throws -> TaskInfo {
     try await withCheckedThrowingContinuation { continuation in
-      self.deleteBatchDocuments(documentIds) { result in
+      self.deleteBatchDocuments(documentIds, customMetadata: customMetadata) { result in
         continuation.resume(with: result)
       }
     }
