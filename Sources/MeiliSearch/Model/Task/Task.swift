@@ -20,6 +20,9 @@ public struct MTask: Decodable, Equatable {
   /// Details of the task.
   public let details: Details?
 
+  /// Custom metadata supplied when the document task was created.
+  public let customMetadata: String?
+
   /// Duration of the task process.
   public let duration: String?
 
@@ -46,6 +49,7 @@ public struct MTask: Decodable, Equatable {
     self.indexUid = try container.decodeIfPresent(String.self, forKey: .indexUid)
     self.status = try container.decode(Status.self, forKey: .status)
     self.type = type
+    self.customMetadata = try container.decodeIfPresent(String.self, forKey: .customMetadata)
     self.duration = try container.decodeIfPresent(String.self, forKey: .duration)
     self.enqueuedAt = try container.decode(Date.self, forKey: .enqueuedAt)
     self.startedAt = try container.decodeIfPresent(Date.self, forKey: .startedAt)
@@ -60,6 +64,6 @@ public struct MTask: Decodable, Equatable {
   }
 
   enum CodingKeys: String, CodingKey {
-    case uid, indexUid, status, type, details, duration, enqueuedAt, startedAt, finishedAt, canceledBy, error
+    case uid, indexUid, status, type, details, customMetadata, duration, enqueuedAt, startedAt, finishedAt, canceledBy, error
   }
 }
