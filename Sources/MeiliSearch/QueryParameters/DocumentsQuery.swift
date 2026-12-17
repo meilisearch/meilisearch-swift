@@ -16,7 +16,7 @@ public class DocumentsQuery: Queryable {
 
   // MARK: Initializers
 
-  init(limit: Int? = nil, offset: Int? = nil, fields: [String]? = nil) {
+  public init(limit: Int? = nil, offset: Int? = nil, fields: [String]? = nil) {
     self.offset = offset
     self.limit = limit
     self.fields = fields

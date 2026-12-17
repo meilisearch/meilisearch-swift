@@ -55,6 +55,11 @@ public struct KeyUpdateParams: Codable, Equatable {
   public var description: String?
   public var name: String?
 
+  public init(description: String? = nil, name: String? = nil) {
+    self.description = description
+    self.name = name
+  }
+
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
 

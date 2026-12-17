@@ -12,9 +12,16 @@ public struct Version: Codable, Equatable {
   /// Current hash from the build.
   public let commitSha: String
 
-  /// Date when the server was compiled.
-  public let commitDate: Date
+  /// Date when the server was compiled. `nil` when the server does not know it (for example `"unknown"` in the official Docker image).
+  public let commitDate: Date?
 
   /// Package version, human readable, overly documented.
   public let pkgVersion: String
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    commitSha = try container.decode(String.self, forKey: .commitSha)
+    commitDate = try? container.decode(Date.self, forKey: .commitDate)
+    pkgVersion = try container.decode(String.self, forKey: .pkgVersion)
+  }
 }
