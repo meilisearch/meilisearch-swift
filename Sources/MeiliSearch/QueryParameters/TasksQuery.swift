@@ -35,7 +35,7 @@ public class TasksQuery: Queryable {
   /// Filter tasks based on the date after the task was finished.
   private var afterFinishedAt: Date?
 
-  init(
+  public init(
     limit: Int? = nil, from: Int? = nil, next: Int? = nil,
     statuses: [MTask.Status]? = nil, types: [TaskType]? = nil,
     indexUids: [String]? = nil, uids: [Int]? = nil, canceledBy: [Int]? = nil,

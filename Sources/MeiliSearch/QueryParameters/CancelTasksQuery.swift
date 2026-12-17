@@ -21,7 +21,7 @@ public class CancelTasksQuery: Queryable {
   /// Filter tasks based on the date after the task were started at.
   public let afterStartedAt: Date?
 
-  init(
+  public init(
     types: [TaskType]? = nil, statuses: [MTask.Status]? = nil,
     indexUids: [String]? = nil, uids: [Int]? = nil,
     beforeEnqueuedAt: Date? = nil, afterEnqueuedAt: Date? = nil,

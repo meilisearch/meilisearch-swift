@@ -806,7 +806,7 @@ primary_field_guide_add_document_primary_key: |-
 getting_started_add_documents: |-
   // Add this to your `Package.swift`
   dependencies: [
-    .package(url: "https://github.com/meilisearch/meilisearch-swift.git", from: "0.17.0")
+    .package(url: "https://github.com/meilisearch/meilisearch-swift.git", from: "0.17.1")
   ]
 
   // In your .swift file:

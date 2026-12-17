@@ -67,5 +67,20 @@ class SystemTests: XCTestCase {
     // Start the test with the mocked server
     let version = try await client.version()
     XCTAssertEqual(stubVersion, version)
+    XCTAssertNotNil(version.commitDate)
+  }
+
+  func testVersionWithUnknownCommitDate() async throws {
+    session.pushData("""
+    {
+      "commitSha": "unknown",
+      "commitDate": "unknown",
+      "pkgVersion": "1.60.1"
+    }
+    """)
+
+    let version = try await client.version()
+    XCTAssertNil(version.commitDate)
+    XCTAssertEqual(version.pkgVersion, "1.60.1")
   }
 }
