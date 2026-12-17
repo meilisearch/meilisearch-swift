@@ -877,7 +877,7 @@ reset_filterable_attributes_1: |-
       }
   }
 filtering_update_settings_1: |-
-  client.index("movie_ratings").updateFilterableAttributes(["genres", "director", "release_date", "ratings"]) { (result) in
+  client.index("movie_ratings").updateFilterableAttributes(["genres", "director", "release_date", "rating"]) { (result) in
       switch result {
       case .success(let task):
           print(task)
@@ -1278,7 +1278,7 @@ chat_create_key_1: |-
   }
 combine_filters_and_sort_1: |-
   let settings = Setting(
-      filterableAttributes: ["genres", "release_date"],
+      filterableAttributes: ["genres", "release_date", "rating"],
       sortableAttributes: ["rating", "release_date"]
   )
   client.index("movies").updateSettings(settings) { (result) in
