@@ -89,7 +89,7 @@ date_guide_sortable_attributes_1: |-
 date_guide_sort_1: |-
   let searchParameters = SearchParameters(
     query: "",
-    sort: ["release_timestamp:desc"],
+    sort: ["release_timestamp:desc"]
   )
 
   client.index("games").search(searchParameters) { (result: Result<Searchable<Game>, Swift.Error>) in
@@ -102,7 +102,7 @@ date_guide_sort_1: |-
   }
 
 async_guide_multiple_filters_1: |-
-  client.getTasks(params: TasksQuery(indexUids: "movies", types: ["documentAdditionOrUpdate", "documentDeletion"], statuses: ["processing"])) { result in
+  client.getTasks(params: TasksQuery(statuses: [.processing], types: [.documentAdditionOrUpdate, .documentDeletion], indexUids: ["movies"])) { result in
     switch result {
     case .success(let taskResult):
       print(taskResult)
@@ -111,7 +111,7 @@ async_guide_multiple_filters_1: |-
     }
   }
 async_guide_filter_by_statuses_1: |-
-  client.getTasks(params: TasksQuery(statuses: [.failed, .canceled])) { result in
+  client.getTasks(params: TasksQuery(statuses: [.failed])) { result in
     switch result {
     case .success(let taskResult):
       print(taskResult)
@@ -132,31 +132,31 @@ reset_dictionary_1: |-
     // handle result
   }
 get_separator_tokens_1: |-
-  client.index("books").getSeparatorTokens { result in
+  client.index("articles").getSeparatorTokens { result in
     // handle result
   }
 update_separator_tokens_1: |-
-  client.index("books").updateSeparatorTokens(["|", "&hellip;"]) { result in
+  client.index("articles").updateSeparatorTokens(["|", "&hellip;"]) { result in
     // handle result
   }
 reset_separator_tokens_1: |-
-  client.index("books").resetSeparatorTokens { result in
+  client.index("articles").resetSeparatorTokens { result in
     // handle result
   }
 get_non_separator_tokens_1: |-
-  client.index("books").getNonSeparatorTokens { result in
+  client.index("articles").getNonSeparatorTokens { result in
     // handle result
   }
 update_non_separator_tokens_1: |-
-  client.index("books").updateNonSeparatorTokens(["@", "#"]) { result in
+  client.index("articles").updateNonSeparatorTokens(["@", "#"]) { result in
     // handle result
   }
 reset_non_separator_tokens_1: |-
-  client.index("books").resetNonSeparatorTokens { result in
+  client.index("articles").resetNonSeparatorTokens { result in
     // handle result
   }
 authorization_header_1: |-
-  client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "masterKey")
+  let client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "masterKey")
   client.getKeys { result in
       switch result {
       case .success(let keys):
@@ -229,7 +229,7 @@ delete_an_index_1: |-
       }
   }
 get_one_document_1: |-
-  client.index("movies").getDocument(25684) { (result: Result<Movie, Swift.Error>) in
+  client.index("movies").getDocument(25684, fields: ["id", "title", "poster", "release_date"]) { (result: Result<Movie, Swift.Error>) in
       switch result {
       case .success(let movie):
           print(movie)
@@ -250,7 +250,7 @@ add_or_replace_documents_1: |-
   let documentJsonString = """
   [
     {
-      "reference_number": 287947,
+      "id": 287947,
       "title": "Shazam",
       "poster": "https://image.tmdb.org/t/p/w1280/xnopI5Xtky18MPhK40cZAGAOVeV.jpg",
       "overview": "A boy is given the ability to become an adult superhero in times of need with a single magic word.",
@@ -272,7 +272,7 @@ add_or_update_documents_1: |-
   let documentJsonString = """
   [
     {
-      "reference_number": 287947,
+      "id": 287947,
       "title": "Shazam ⚡️",
       "genres": "comedy"
     }
@@ -373,7 +373,7 @@ get_all_keys_1: |-
 create_a_key_1: |-
   let keyParams = KeyParams(
     description: "Add documents: Products API key",
-    actions: ["documents.add"],
+    actions: [.documentsAdd],
     indexes: ["products"],
     expiresAt: "2042-04-02T00:42:42Z"
   )
@@ -423,8 +423,9 @@ update_settings_1: |-
       "words",
       "typo",
       "proximity",
-      "attribute",
+      "attributeRank",
       "sort",
+      "wordPosition",
       "exactness",
       "release_date:desc",
       "rank:desc"
@@ -448,7 +449,11 @@ update_settings_1: |-
   sortableAttributes: [
       "title",
       "release_date"
-  ])
+  ], pagination: Pagination(maxTotalHits: 5000),
+  typoTolerance: TypoTolerance(
+      minWordSizeForTypos: TypoTolerance.MinWordSize(oneTypo: 8, twoTypos: 10),
+      disableOnAttributes: ["title"]
+  ), searchCutoffMs: 150)
   client.index("movies").updateSettings(settings) { (result) in
       switch result {
       case .success(let task):
@@ -508,7 +513,7 @@ get_stop_words_1: |-
       }
   }
 update_stop_words_1: |-
-  let stopWords: [String] = ["of", "the", "to"]
+  let stopWords: [String] = ["the", "of", "to"]
   client.index("movies").updateStopWords(stopWords) { (result) in
       switch result {
       case .success(let task):
@@ -540,8 +545,9 @@ update_ranking_rules_1: |-
       "words",
       "typo",
       "proximity",
-      "attribute",
+      "attributeRank",
       "sort",
+      "wordPosition",
       "exactness",
       "release_date:asc",
       "rank:desc"
@@ -723,7 +729,8 @@ filtering_guide_1: |-
 filtering_guide_2: |-
   let searchParameters = SearchParameters(
       query: "Batman",
-      filter: "release_date > 795484800 AND (director = \"Tim Burton\" OR director = \"Christopher Nolan\"")
+      filter: "release_date > 795484800 AND (director = \"Tim Burton\" OR director = \"Christopher Nolan\")"
+  )
   client.index("movie_ratings").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
       switch result {
       case .success(let searchResult):
@@ -735,7 +742,8 @@ filtering_guide_2: |-
 filtering_guide_3: |-
   let searchParameters = SearchParameters(
       query: "Planet of the Apes",
-      filter: "release_date > 1577884550 AND (NOT director = \"Tim Burton\"))
+      filter: "release_date > 1577884550 AND (NOT director = \"Tim Burton\")"
+  )
   client.index("movie_ratings").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
       switch result {
       case .success(let searchResult):
@@ -766,7 +774,7 @@ primary_field_guide_create_index_primary_key: |-
       }
   }
 primary_field_guide_update_document_primary_key: |-
-  client.updateIndex(uid: "movies", primaryKey: "title") { (result) in
+  client.updateIndex(uid: "books", primaryKey: "title") { (result) in
     switch result {
       case .success(let task):
           print(task)
@@ -806,7 +814,7 @@ getting_started_add_documents: |-
   let documents: Data = try Data(contentsOf: path)
   let client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "aSampleMasterKey")
 
-  client.index("movies").addDocuments(documents: documents) { (result) in
+  client.index("movies").addDocuments(documents: documents, primaryKey: "id") { (result) in
       switch result {
       case .success(let task):
           print(task)
@@ -815,7 +823,7 @@ getting_started_add_documents: |-
       }
   }
 getting_started_search: |-
-  client.index("movies").search(SearchParameters(query: "botman")) { (result) in
+  client.index("movies").search(SearchParameters(query: "botman")) { (result: Result<Searchable<Movie>, Swift.Error>) in
       switch result {
       case .success(let searchResult):
           print(searchResult)
@@ -842,7 +850,7 @@ get_filterable_attributes_1: |-
       }
   }
 update_filterable_attributes_1: |-
-  client.index("movies").updateFilterableAttributes(["genre", "director"]) { (result) in
+  client.index("movies").updateFilterableAttributes(["genres", "director"]) { (result) in
       switch result {
       case .success(let task):
           print(task)
@@ -860,7 +868,7 @@ reset_filterable_attributes_1: |-
       }
   }
 filtering_update_settings_1: |-
-  client.index("movies").updateFilterableAttributes(["genre", "director"]) { (result) in
+  client.index("movie_ratings").updateFilterableAttributes(["genres", "director", "release_date", "ratings"]) { (result) in
       switch result {
       case .success(let task):
           print(task)
@@ -870,7 +878,7 @@ filtering_update_settings_1: |-
   }
 
 sorting_guide_update_sortable_attributes_1: |-
-  client.index("books").updateSortableAttributes(["price", "author"]) { (result: Result<TaskInfo, Swift.Error>) in
+  client.index("books").updateSortableAttributes(["author", "price"]) { (result: Result<TaskInfo, Swift.Error>) in
     switch result {
     case .success(let task):
       print(task)
@@ -884,7 +892,8 @@ sorting_guide_update_ranking_rules_1: |-
     "sort",
     "typo",
     "proximity",
-    "attribute",
+    "attributeRank",
+    "wordPosition",
     "exactness"
   ]
   client.index("books").updateRankingRules(rankingRules) { (result) in
@@ -922,7 +931,7 @@ sorting_guide_sort_parameter_2: |-
     }
   }
 get_sortable_attributes_1: |-
-  client.index("books").getSortableAttributes { (result: Result<Searchable<Book>, Swift.Error>) in
+  client.index("books").getSortableAttributes { (result) in
     switch result {
     case .success(let attributes):
       print(attributes)
@@ -968,6 +977,7 @@ geosearch_guide_filter_settings_1: |-
   }
 geosearch_guide_filter_usage_1: |-
   let searchParameters = SearchParameters(
+      query: nil,
       filter: "_geoRadius(45.472735, 9.184019, 2000)"
   )
   client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
@@ -980,6 +990,7 @@ geosearch_guide_filter_usage_1: |-
   }
 geosearch_guide_filter_usage_2: |-
   let searchParameters = SearchParameters(
+      query: nil,
       filter: "_geoRadius(45.472735, 9.184019, 2000) AND type = pizza"
   )
   client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
@@ -992,6 +1003,7 @@ geosearch_guide_filter_usage_2: |-
   }
 geosearch_guide_filter_usage_3: |-
   let searchParameters = SearchParameters(
+      query: nil,
       filter: "_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175])"
   )
   client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
@@ -1013,20 +1025,20 @@ geosearch_guide_sort_settings_1: |-
   }
 geosearch_guide_sort_usage_1: |-
   let searchParameters = SearchParameters(
-      query: "",
+      query: nil,
       sort: ["_geoPoint(48.8561446, 2.2978204):asc"]
   )
   client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
       switch result {
-      case .success(let task):
-        print(task)
+      case .success(let searchResult):
+          print(searchResult)
       case .failure(let error):
-        print(error)
+          print(error)
       }
-    }
+  }
 geosearch_guide_sort_usage_2: |-
   let searchParameters = SearchParameters(
-      query: "",
+      query: nil,
       sort: ["_geoPoint(48.8561446, 2.2978204):asc", "rating:desc"]
   )
   client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
@@ -1047,15 +1059,15 @@ create_snapshot_1: |-
 get_proximity_precision_settings_1: |-
   let precisionValue = try await self.client.index("books").getProximityPrecision()
 update_proximity_precision_settings_1: |-
-  let task = try await self.client.index("books").updateProximityPrecision(.byWord)
+  let task = try await self.client.index("books").updateProximityPrecision(.byAttribute)
 reset_proximity_precision_settings_1: |-
   let task = try await self.client.index("books").resetProximityPrecision()
 get_search_cutoff_1: |-
-  let precisionValue = try await self.client.index("books").getSearchCutoffMs()
+  let precisionValue = try await self.client.index("movies").getSearchCutoffMs()
 update_search_cutoff_1: |-
-  let task = try await self.client.index("books").updateSearchCutoffMs(150)
+  let task = try await self.client.index("movies").updateSearchCutoffMs(150)
 reset_search_cutoff_1: |-
-  let task = try await self.client.index("books").resetSearchCutoffMs()
+  let task = try await self.client.index("movies").resetSearchCutoffMs()
 tenant_token_guide_generate_sdk_1: |-
   let apiKey = "B5KdX2MY2jV6EXfUs6scSfmC..."
   let expiresAt = Date.distantFuture
@@ -1074,14 +1086,1038 @@ tenant_token_guide_generate_sdk_1: |-
     }
   }
 tenant_token_guide_search_sdk_1: |-
-  let frontEndClient = MeiliSearch(host: "MEILISEARCH_URL", apiKey: token)
+  let frontEndClient = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: token)
 
-  client.index("patient_medical_records")
-    .search(parameters) { (result: Result<SearchResult<Record>, Swift.Error>) in
+  frontEndClient.index("patient_medical_records")
+    .search(SearchParameters(query: "blood test")) { (result: Result<Searchable<Record>, Swift.Error>) in
       switch result {
       case .success(let searchResult):
         print(searchResult)
       case .failure(let error):
         print(error)
+      }
+  }
+add_and_update_documents_1: |-
+  let documentJsonString = """
+  [
+    { "id": 1, "title": "Movie One" },
+    { "id": 2, "title": "Movie Two" },
+    { "id": 3, "title": "Movie Three" }
+  ]
+  """
+  let documents: Data = documentJsonString.data(using: .utf8)!
+
+  client.index("movies").addDocuments(documents: documents) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+ai_search_user_embeddings_documents_1: |-
+  let documentJsonString = """
+  [
+    { "id": 0, "_vectors": { "EMBEDDER_NAME": [0, 0.8, -0.2] }, "text": "frying pan" },
+    { "id": 1, "_vectors": { "EMBEDDER_NAME": [1, -0.2, 0] }, "text": "baking dish" }
+  ]
+  """
+  let documents: Data = documentJsonString.data(using: .utf8)!
+
+  client.index("INDEX_NAME").addDocuments(documents: documents) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+analytics_event_bind_search_1: |-
+  let client = try MeiliSearch(
+      host: "MEILISEARCH_URL",
+      apiKey: "DEFAULT_SEARCH_API_KEY",
+      headers: ["X-MS-USER-ID": "MEILISEARCH_USER_ID"]
+  )
+  let searchParameters = SearchParameters(query: nil)
+  client.index("INDEX_NAME").search(searchParameters) { (result: Result<Searchable<Document>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+analytics_search_with_metadata_1: |-
+  let client = try MeiliSearch(
+      host: "MEILISEARCH_URL",
+      apiKey: "API_KEY",
+      headers: ["Meili-Include-Metadata": "true"]
+  )
+  let searchParameters = SearchParameters(query: "action hero")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+attributes_to_search_on_1: |-
+  let searchParameters = SearchParameters(
+      query: "adventure",
+      attributesToSearchOn: ["title"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_search_1: |-
+  let searchParameters = SearchParameters(query: "galaxy")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_search_2: |-
+  let searchParameters = SearchParameters(query: "galxy")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_search_3: |-
+  let searchParameters = SearchParameters(query: "dark knight")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_search_4: |-
+  let searchParameters = SearchParameters(
+      query: "action",
+      offset: 10,
+      limit: 5
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_security_tutorial_admin_1: |-
+  let client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "DEFAULT_ADMIN_API_KEY")
+  client.createIndex(uid: "medical_records", primaryKey: "id") { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+basic_security_tutorial_search_1: |-
+  let client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "DEFAULT_SEARCH_API_KEY")
+  let searchParameters = SearchParameters(query: "appointments")
+  client.index("medical_records").search(searchParameters) { (result: Result<Searchable<Record>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+build_faceted_navigation_1: |-
+  let searchParameters = SearchParameters(
+      query: "classic",
+      filter: "genres = Classics",
+      facets: ["genres", "language", "rating"]
+  )
+  client.index("books").search(searchParameters) { (result: Result<Searchable<Book>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+build_faceted_navigation_2: |-
+  let searchParameters = SearchParameters(
+      query: "classic",
+      filter: "genres = Classics AND language = English AND rating >= 4",
+      facets: ["genres", "language", "rating"]
+  )
+  client.index("books").search(searchParameters) { (result: Result<Searchable<Book>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+chat_create_key_1: |-
+  let keyParams = KeyParams(
+      description: "API key for chat completions",
+      name: "Chat API Key",
+      actions: [.search, KeyAction("chatCompletions")],
+      indexes: ["*"],
+      expiresAt: nil
+  )
+  client.createKey(keyParams) { (result) in
+      switch result {
+      case .success(let key):
+          print(key)
+      case .failure(let error):
+          print(error)
+      }
+  }
+combine_filters_and_sort_1: |-
+  let settings = Setting(
+      filterableAttributes: ["genres", "release_date"],
+      sortableAttributes: ["rating", "release_date"]
+  )
+  client.index("movies").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+combine_filters_and_sort_2: |-
+  let searchParameters = SearchParameters(
+      query: "",
+      filter: "genres = Action",
+      sort: ["rating:desc"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+combine_filters_and_sort_3: |-
+  let searchParameters = SearchParameters(
+      query: "hero",
+      filter: "genres = Action AND rating > 7.0",
+      sort: ["release_date:desc"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+combine_filters_and_sort_4: |-
+  let searchParameters = SearchParameters(
+      query: "pizza",
+      filter: "_geoRadius(45.472735, 9.184019, 2000)",
+      sort: ["rating:desc"]
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+combine_filters_and_sort_5: |-
+  let searchParameters = SearchParameters(
+      query: "",
+      filter: "genres = Action",
+      sort: ["rating:desc", "release_date:desc"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+delete_documents_at_scale_1: |-
+  let settings = Setting(
+      filterableAttributes: ["status", "expires_at"]
+  )
+  client.index("listings").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+delete_documents_at_scale_3: |-
+  client.index("products").deleteBatchDocuments(["id1", "id2", "id3", "id4", "id5"]) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+distinct_attribute_guide_filterable_1: |-
+  client.index("products").updateFilterableAttributes(["product_id", "sku", "url"]) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+document_relations_1: |-
+  let documentJsonString = """
+  [
+    { "id": 1, "name": "Tom Hanks", "born": 1956 },
+    { "id": 2, "name": "Robin Wright", "born": 1966 },
+    { "id": 3, "name": "Gary Sinise", "born": 1955 }
+  ]
+  """
+  let documents: Data = documentJsonString.data(using: .utf8)!
+
+  client.index("actors").addDocuments(documents: documents) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+document_relations_3: |-
+  let documentJsonString = """
+  [
+    { "id": 1, "title": "Forrest Gump", "actors": [1, 2, 3] },
+    { "id": 2, "title": "Cast Away", "actors": [1] }
+  ]
+  """
+  let documents: Data = documentJsonString.data(using: .utf8)!
+
+  client.index("movies").addDocuments(documents: documents) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+document_relations_4: |-
+  let searchParameters = SearchParameters(query: "forrest")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+faceted_search_1: |-
+  let searchParameters = SearchParameters(
+      query: "classic",
+      facets: ["genres", "rating", "language"]
+  )
+  client.index("books").search(searchParameters) { (result: Result<Searchable<Book>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+faceted_search_update_settings_1: |-
+  client.index("books").updateFilterableAttributes(["genres", "rating", "language"]) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+federated_search_add_documents_1: |-
+  let path = Bundle.main.url(forResource: "crm-profiles", withExtension: "json")!
+  let documents: Data = try Data(contentsOf: path)
+
+  client.index("profiles").addDocuments(documents: documents) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+federated_search_filterable_attributes_1: |-
+  client.index("profiles").updateFilterableAttributes(["client_name"]) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+filter_by_geo_bounding_box_1: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoBoundingBox([45.494181, 9.214024], [45.449484, 9.179175]) AND type = pizza"
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+filter_by_geo_polygon_1: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190])"
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+filter_by_geo_polygon_2: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoPolygon([45.495, 9.175], [45.495, 9.205], [45.475, 9.215], [45.450, 9.195], [45.460, 9.165])"
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+filter_by_geo_polygon_3: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND type = pizza"
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+filter_by_geo_polygon_4: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoPolygon([45.490, 9.170], [45.490, 9.210], [45.450, 9.190]) AND _geoRadius(45.472735, 9.184019, 1000)"
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+geosearch_guide_filter_settings_2: |-
+  client.index("neighborhoods").updateFilterableAttributes(["_geojson"]) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+good_practices_settings_1: |-
+  let settings = Setting(
+      searchableAttributes: ["title", "overview"],
+      filterableAttributes: ["genre", "release_year"],
+      sortableAttributes: ["release_year", "rating"]
+  )
+  client.index("movies").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_1: |-
+  let searchParameters = SearchParameters(
+      query: "knight",
+      attributesToHighlight: ["title", "overview"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_2: |-
+  let searchParameters = SearchParameters(
+      query: "knight",
+      attributesToHighlight: ["*"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_3: |-
+  let searchParameters = SearchParameters(
+      query: "knight",
+      attributesToHighlight: ["title"],
+      highlightPreTag: "<strong class=\"highlight\">",
+      highlightPostTag: "</strong>"
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_4: |-
+  let searchParameters = SearchParameters(
+      query: "battle",
+      attributesToCrop: ["overview"],
+      cropLength: 20
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_5: |-
+  let searchParameters = SearchParameters(
+      query: "mystery",
+      attributesToCrop: ["overview:40", "tagline:10"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_6: |-
+  let searchParameters = SearchParameters(
+      query: "mystery",
+      attributesToCrop: ["overview"],
+      cropMarker: " [...]"
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+highlight_search_results_7: |-
+  let searchParameters = SearchParameters(
+      query: "space adventure",
+      attributesToCrop: ["overview"],
+      cropLength: 25,
+      cropMarker: "...",
+      attributesToHighlight: ["title", "overview"],
+      highlightPreTag: "<mark>",
+      highlightPostTag: "</mark>"
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+import_large_datasets_1: |-
+  let settings = Setting(
+      searchableAttributes: ["title", "description"],
+      filterableAttributes: ["category", "price"],
+      sortableAttributes: ["price", "created_at"]
+  )
+  client.index("products").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+indexing_getting_started_search_1: |-
+  let searchParameters = SearchParameters(query: "wonder")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+manage_api_keys_1: |-
+  let keyParams = KeyParams(
+      description: "Search-only key for products index",
+      actions: [.search],
+      indexes: ["products"],
+      expiresAt: "2030-12-31T00:00:00Z"
+  )
+  client.createKey(keyParams) { (result) in
+      switch result {
+      case .success(let key):
+          print(key)
+      case .failure(let error):
+          print(error)
+      }
+  }
+manage_api_keys_2: |-
+  let keyParams = KeyParams(
+      description: "Documents admin for products and reviews",
+      actions: [.documentsAdd, .documentsGet, .documentsDelete],
+      indexes: ["products", "reviews"],
+      expiresAt: nil
+  )
+  client.createKey(keyParams) { (result) in
+      switch result {
+      case .success(let key):
+          print(key)
+      case .failure(let error):
+          print(error)
+      }
+  }
+manage_api_keys_3: |-
+  let keyParams = KeyParams(
+      description: "Rotating search key - Q1 2030",
+      actions: [.search],
+      indexes: ["*"],
+      expiresAt: "2030-04-01T00:00:00Z"
+  )
+  client.createKey(keyParams) { (result) in
+      switch result {
+      case .success(let key):
+          print(key)
+      case .failure(let error):
+          print(error)
+      }
+  }
+meilisearch_importer_1: |-
+  client.index("products").stats { (result) in
+      switch result {
+      case .success(let stats):
+          print(stats)
+      case .failure(let error):
+          print(error)
+      }
+  }
+meilisearch_importer_2: |-
+  let searchParameters = SearchParameters(query: "test")
+  client.index("products").search(searchParameters) { (result: Result<Searchable<Product>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+migration_filterable_sortable_settings_1: |-
+  let settings = Setting(
+      filterableAttributes: ["category", "price", "status", "_geo"],
+      sortableAttributes: ["price", "created_at", "_geo"]
+  )
+  client.index("INDEX_NAME").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+performance_tuning_2: |-
+  let typoTolerance = TypoTolerance(
+      minWordSizeForTypos: TypoTolerance.MinWordSize(oneTypo: 6, twoTypos: 12)
+  )
+  client.index("products").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+performance_tuning_3: |-
+  let typoTolerance = TypoTolerance(disableOnAttributes: ["sku", "product_code"])
+  client.index("products").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+performance_tuning_4: |-
+  client.index("products").updateSearchCutoffMs(500) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+phrase_search_1: |-
+  let searchParameters = SearchParameters(query: "\"star wars\" \"empire strikes\"")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+placeholder_search_1: |-
+  let searchParameters = SearchParameters(query: "")
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+placeholder_search_2: |-
+  let searchParameters = SearchParameters(
+      query: "",
+      filter: "genres = Action",
+      sort: ["rating:desc"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+placeholder_search_3: |-
+  let searchParameters = SearchParameters(
+      query: "",
+      facets: ["genres", "release_year"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+placeholder_search_4: |-
+  let searchParameters = SearchParameters(
+      query: "",
+      offset: 40,
+      limit: 20
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+ranking_score_1: |-
+  let searchParameters = SearchParameters(
+      query: "batman dark knight",
+      showRankingScore: true
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+ranking_score_2: |-
+  let searchParameters = SearchParameters(
+      query: "batman dark knight",
+      showRankingScore: true,
+      showRankingScoreDetails: true
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_and_filter_together_1: |-
+  let settings = Setting(
+      filterableAttributes: ["category", "brand", "price"],
+      sortableAttributes: ["price"]
+  )
+  client.index("products").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_rules_guide_search_1: |-
+  let searchParameters = SearchParameters(query: "invoice settings")
+  client.index("support").search(searchParameters) { (result: Result<Searchable<Article>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_different_filters_3: |-
+  let settings = Setting(
+      filterableAttributes: ["category", "price", "in_stock"],
+      sortableAttributes: ["price"]
+  )
+  client.index("products").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_different_filters_4: |-
+  let settings = Setting(
+      filterableAttributes: ["published_at", "topic"]
+  )
+  client.index("articles").updateSettings(settings) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_snippets_1: |-
+  let searchParameters = SearchParameters(
+      query: "american hero",
+      attributesToHighlight: ["title", "overview"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_snippets_2: |-
+  let searchParameters = SearchParameters(
+      query: "american hero",
+      attributesToHighlight: ["title", "overview"],
+      highlightPreTag: "<mark>",
+      highlightPostTag: "</mark>"
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_snippets_3: |-
+  let searchParameters = SearchParameters(
+      query: "romance",
+      attributesToCrop: ["overview"],
+      cropLength: 20
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_snippets_4: |-
+  let searchParameters = SearchParameters(
+      query: "adventure",
+      attributesToCrop: ["overview:30", "tagline:10"]
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+search_with_snippets_5: |-
+  let searchParameters = SearchParameters(
+      query: "space adventure",
+      attributesToCrop: ["overview"],
+      cropLength: 30,
+      attributesToHighlight: ["title", "overview"],
+      highlightPreTag: "<mark>",
+      highlightPostTag: "</mark>"
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+sharding_search_by_shard_1: |-
+  let searchParameters = SearchParameters(
+      query: "batman",
+      filter: "_shard = \"shard-a\""
+  )
+  client.index("movies").search(searchParameters) { (result: Result<Searchable<Movie>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+sort_by_geo_point_1: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoRadius(45.472735, 9.184019, 5000)",
+      sort: ["_geoPoint(45.472735, 9.184019):asc"]
+  )
+  client.index("restaurants").search(searchParameters) { (result: Result<Searchable<Restaurant>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+tenant_token_guide_search_no_sdk_1: |-
+  let client = try MeiliSearch(host: "MEILISEARCH_URL", apiKey: "TENANT_TOKEN")
+  let searchParameters = SearchParameters(query: nil)
+  client.index("patient_medical_records").search(searchParameters) { (result: Result<Searchable<Record>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
+      }
+  }
+typo_tolerance_guide_1: |-
+  let typoTolerance = TypoTolerance(enabled: false)
+  client.index("movies").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+typo_tolerance_guide_2: |-
+  let typoTolerance = TypoTolerance(disableOnAttributes: ["title"])
+  client.index("movies").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+typo_tolerance_guide_3: |-
+  let typoTolerance = TypoTolerance(disableOnWords: ["shrek"])
+  client.index("movies").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+typo_tolerance_guide_4: |-
+  let typoTolerance = TypoTolerance(
+      minWordSizeForTypos: TypoTolerance.MinWordSize(oneTypo: 4, twoTypos: 10)
+  )
+  client.index("movies").updateTypoTolerance(typoTolerance) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+update_pagination_settings_1: |-
+  client.index("books").updatePaginationSettings(Pagination(maxTotalHits: 100)) { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+updating_guide_check_version_new_authorization_header: |-
+  let client = try MeiliSearch(host: "http://<your-domain-name>", apiKey: "API_KEY")
+  client.version { (result) in
+      switch result {
+      case .success(let version):
+          print(version)
+      case .failure(let error):
+          print(error)
+      }
+  }
+updating_guide_create_dump: |-
+  let client = try MeiliSearch(host: "http://<your-domain-name>", apiKey: "API_KEY")
+  client.createDump { (result) in
+      switch result {
+      case .success(let task):
+          print(task)
+      case .failure(let error):
+          print(error)
+      }
+  }
+use_geojson_format_1: |-
+  let searchParameters = SearchParameters(
+      query: nil,
+      filter: "_geoRadius(45.4700, 9.1880, 1000)"
+  )
+  client.index("neighborhoods").search(searchParameters) { (result: Result<Searchable<Neighborhood>, Swift.Error>) in
+      switch result {
+      case .success(let searchResult):
+          print(searchResult)
+      case .failure(let error):
+          print(error)
       }
   }
