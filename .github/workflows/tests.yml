@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Run CocoaPods pod linter
-        run: pod spec lint
+        run: pod lib lint
 
   yaml-lint:
     name: Yaml linting check
