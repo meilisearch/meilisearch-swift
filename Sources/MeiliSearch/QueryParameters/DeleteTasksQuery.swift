@@ -27,7 +27,7 @@ public class DeleteTasksQuery: Queryable {
   /// Filter tasks based on the date after the task was finished.
   public let afterFinishedAt: Date?
 
-  init(
+  public init(
     statuses: [MTask.Status]? = nil, types: [TaskType]? = nil,
     indexUids: [String]? = nil, uids: [Int]? = nil, canceledBy: [Int]? = nil,
     beforeEnqueuedAt: Date? = nil, afterEnqueuedAt: Date? = nil,
