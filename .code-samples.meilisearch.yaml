@@ -119,6 +119,15 @@ async_guide_filter_by_statuses_1: |-
       print(error)
     }
   }
+async_guide_filter_by_statuses_2: |-
+  client.getTasks(params: TasksQuery(statuses: [.failed, .canceled])) { result in
+    switch result {
+    case .success(let taskResult):
+      print(taskResult)
+    case .failure(let error):
+      print(error)
+    }
+  }
 get_dictionary_1: |-
   client.index("books").getDictionary { result in
     // handle result
@@ -193,7 +202,7 @@ get_one_index_1: |-
       }
   }
 list_all_indexes_1: |-
-  client.getIndexes { (result) in
+  client.getIndexes(params: IndexesQuery(limit: 3)) { (result) in
       switch result {
       case .success(let indexes):
           print(indexes)
@@ -1672,6 +1681,15 @@ import_large_datasets_1: |-
       case .failure(let error):
           print(error)
       }
+  }
+import_large_datasets_3: |-
+  client.getTasks(params: TasksQuery(statuses: [.enqueued, .processing], indexUids: ["products"])) { result in
+    switch result {
+    case .success(let taskResult):
+      print(taskResult)
+    case .failure(let error):
+      print(error)
+    }
   }
 indexing_getting_started_search_1: |-
   let searchParameters = SearchParameters(query: "wonder")
