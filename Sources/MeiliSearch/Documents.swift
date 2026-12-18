@@ -69,12 +69,11 @@ struct Documents {
     _ uid: String,
     _ document: Data,
     _ primaryKey: String? = nil,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
 
-    var path: String = "/indexes/\(uid)/documents"
-    if let primaryKey: String = primaryKey {
-      path += "?primaryKey=\(primaryKey)"
-    }
+    let query = DocumentTaskQuery(primaryKey: primaryKey, customMetadata: customMetadata)
+    let path = "/indexes/\(uid)/documents\(query.toQuery())"
 
     request.post(api: path, document) { result in
       switch result {
@@ -90,29 +89,14 @@ struct Documents {
     _ uid: String,
     _ documents: [T],
     _ encoder: JSONEncoder? = nil,
-    _ primaryKey: String? =  nil,
+    _ primaryKey: String? = nil,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) where T: Encodable {
-    var path: String = "/indexes/\(uid)/documents"
-    if let primaryKey: String = primaryKey {
-      path += "?primaryKey=\(primaryKey)"
-    }
-
-    let data: Data!
     switch encodeJSON(documents, encoder) {
-    case .success(let documentData):
-      data = documentData
+    case .success(let data):
+      add(uid, data, primaryKey, customMetadata, completion)
     case .failure(let error):
       completion(.failure(error))
-      return
-    }
-
-    request.post(api: path, data) { result in
-      switch result {
-      case .success(let data):
-        Documents.decodeJSON(data, completion: completion)
-      case .failure(let error):
-        completion(.failure(error))
-      }
     }
   }
 
@@ -120,12 +104,11 @@ struct Documents {
     _ uid: String,
     _ document: Data,
     _ primaryKey: String? = nil,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
 
-    var path: String = "/indexes/\(uid)/documents"
-    if let primaryKey: String = primaryKey {
-      path += "?primaryKey=\(primaryKey)"
-    }
+    let query = DocumentTaskQuery(primaryKey: primaryKey, customMetadata: customMetadata)
+    let path = "/indexes/\(uid)/documents\(query.toQuery())"
 
     request.put(api: path, document) { result in
       switch result {
@@ -141,30 +124,15 @@ struct Documents {
     _ uid: String,
     _ documents: [T],
     _ encoder: JSONEncoder? = nil,
-    _ primaryKey: String? =  nil,
+    _ primaryKey: String? = nil,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) where T: Encodable {
 
-    var path: String = "/indexes/\(uid)/documents"
-    if let primaryKey: String = primaryKey {
-      path += "?primaryKey=\(primaryKey)"
-    }
-
-    let data: Data!
     switch encodeJSON(documents, encoder) {
-    case .success(let documentData):
-      data = documentData
+    case .success(let data):
+      update(uid, data, primaryKey, customMetadata, completion)
     case .failure(let error):
       completion(.failure(error))
-      return
-    }
-
-    request.put(api: path, data) { result in
-      switch result {
-      case .success(let data):
-        Documents.decodeJSON(data, completion: completion)
-      case .failure(let error):
-        completion(.failure(error))
-      }
     }
   }
 
@@ -173,9 +141,11 @@ struct Documents {
   func delete(
     _ uid: String,
     _ identifier: String,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
 
-    self.request.delete(api: "/indexes/\(uid)/documents/\(identifier)") { result in
+    let query = DocumentTaskQuery(customMetadata: customMetadata)
+    self.request.delete(api: "/indexes/\(uid)/documents/\(identifier)\(query.toQuery())") { result in
       switch result {
       case .success(let data):
         guard let data: Data = data else {
@@ -192,9 +162,11 @@ struct Documents {
 
   func deleteAll(
     _ uid: String,
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
 
-    self.request.delete(api: "/indexes/\(uid)/documents") { result in
+    let query = DocumentTaskQuery(customMetadata: customMetadata)
+    self.request.delete(api: "/indexes/\(uid)/documents\(query.toQuery())") { result in
       switch result {
       case .success(let data):
 
@@ -214,6 +186,7 @@ struct Documents {
   func deleteBatch(
     _ uid: String,
     _ documentsIdentifiers: [String],
+    _ customMetadata: String? = nil,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
 
     let data: Data
@@ -225,7 +198,8 @@ struct Documents {
       return
     }
 
-    self.request.post(api: "/indexes/\(uid)/documents/delete-batch", data) { result in
+    let query = DocumentTaskQuery(customMetadata: customMetadata)
+    self.request.post(api: "/indexes/\(uid)/documents/delete-batch\(query.toQuery())", data) { result in
       switch result {
       case .success(let data):
 
@@ -260,5 +234,18 @@ struct Documents {
     } catch {
       return .failure(error)
     }
+  }
+}
+
+private struct DocumentTaskQuery: Queryable {
+  var primaryKey: String?
+  let customMetadata: String?
+
+  func buildQuery() -> [String: Codable?] {
+    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+    return [
+      "primaryKey": primaryKey?.addingPercentEncoding(withAllowedCharacters: allowed),
+      "customMetadata": customMetadata?.addingPercentEncoding(withAllowedCharacters: allowed)
+    ]
   }
 }
