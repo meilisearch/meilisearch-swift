@@ -60,6 +60,9 @@ public struct Setting: Codable, Equatable {
   /// Prefix search behavior: "indexingTime" or "disabled"
   public let prefixSearch: String?
 
+  /// Faceting settings for the current index
+  public let faceting: Faceting?
+
   // MARK: Initializers
 
   public init(
@@ -79,7 +82,8 @@ public struct Setting: Codable, Equatable {
     proximityPrecision: ProximityPrecision? = nil,
     searchCutoffMs: Int? = nil,
     facetSearch: Bool? = nil,
-    prefixSearch: String? = nil
+    prefixSearch: String? = nil,
+    faceting: Faceting? = nil
     ) {
     self.rankingRules = rankingRules
     self.searchableAttributes = searchableAttributes
@@ -98,5 +102,6 @@ public struct Setting: Codable, Equatable {
     self.searchCutoffMs = searchCutoffMs
     self.facetSearch = facetSearch
     self.prefixSearch = prefixSearch
+    self.faceting = faceting
   }
 }

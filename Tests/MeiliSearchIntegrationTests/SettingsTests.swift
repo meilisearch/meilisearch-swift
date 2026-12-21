@@ -106,7 +106,8 @@ class SettingsTests: XCTestCase {
       proximityPrecision: .byWord,
       searchCutoffMs: nil,
       facetSearch: true,
-      prefixSearch: "indexingTime"
+      prefixSearch: "indexingTime",
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
     )
   }
 
@@ -1420,7 +1421,8 @@ class SettingsTests: XCTestCase {
       proximityPrecision: .byWord,
       searchCutoffMs: 200,
       facetSearch: true,
-      prefixSearch: "indexingTime"
+      prefixSearch: "indexingTime",
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
     )
 
     let expectation = XCTestExpectation(description: "Update settings")
@@ -1524,7 +1526,8 @@ class SettingsTests: XCTestCase {
       proximityPrecision: .byWord,
       searchCutoffMs: nil,
       facetSearch: true,
-      prefixSearch: "indexingTime"
+      prefixSearch: "indexingTime",
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
     )
 
     self.index.updateSettings(newSettings) { result in
