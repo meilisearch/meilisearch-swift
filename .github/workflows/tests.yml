@@ -39,14 +39,6 @@ jobs:
       - name: GitHub Action for SwiftLint
         uses: norio-nomura/action-swiftlint@3.2.1
 
-  pod-spec-lint:
-    name: pod-spec-lint
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v6
-      - name: Run CocoaPods pod linter
-        run: pod lib lint
-
   yaml-lint:
     name: Yaml linting check
     runs-on: ubuntu-latest

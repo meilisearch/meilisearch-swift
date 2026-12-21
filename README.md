@@ -43,24 +43,6 @@ For more information about Meilisearch see our [Documentation](https://docs.meil
 
 ## 🔧 Installation
 
-### With Cocoapods <!-- omit in toc -->
-
-[CocoaPods](https://cocoapods.org/) is a dependency manager for Cocoa projects.
-
-**Meilisearch-Swift** is available through CocoaPods. To install it, add the following line to your Podfile:
-
-```ruby
-pod 'MeiliSearch'
-```
-
-Then, run the following command:
-
-```bash
-pod install
-```
-
-This will download the latest version of Meilisearch pod and prepare the `xcworkspace`.
-
 ### With the Swift Package Manager <!-- omit in toc -->
 
 The [Swift Package Manager](https://swift.org/package-manager/) is a tool for automating the distribution of Swift code and is integrated into the `swift` compiler.
