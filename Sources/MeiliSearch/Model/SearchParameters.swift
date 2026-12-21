@@ -71,6 +71,10 @@ public struct SearchParameters: Codable, Equatable {
   /// Whether to return the performance details or not.
   public let showPerformanceDetails: Bool?
 
+  /// Personalize search results for a described user. Experimental: personalized
+  /// search must be enabled on the Meilisearch instance.
+  public let personalize: Personalize?
+
   // MARK: Initializers
 
   public init(
@@ -93,7 +97,8 @@ public struct SearchParameters: Codable, Equatable {
     showMatchesPosition: Bool? = nil,
     showRankingScore: Bool? = nil,
     showRankingScoreDetails: Bool? = nil,
-    showPerformanceDetails: Bool? = nil
+    showPerformanceDetails: Bool? = nil,
+    personalize: Personalize? = nil
   ) {
     self.query = query
     self.offset = offset
@@ -115,6 +120,7 @@ public struct SearchParameters: Codable, Equatable {
     self.showRankingScore = showRankingScore
     self.showRankingScoreDetails = showRankingScoreDetails
     self.showPerformanceDetails = showPerformanceDetails
+    self.personalize = personalize
   }
 
   // MARK: Query Initializers
@@ -152,5 +158,6 @@ public struct SearchParameters: Codable, Equatable {
     case showRankingScore
     case showRankingScoreDetails
     case showPerformanceDetails
+    case personalize
   }
 }
