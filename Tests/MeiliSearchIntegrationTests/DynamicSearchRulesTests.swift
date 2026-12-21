@@ -210,6 +210,24 @@ class DynamicSearchRulesTests: XCTestCase {
     XCTAssertTrue(remaining.results.isEmpty)
   }
 
+  func testDeleteAllDynamicSearchRules() async throws {
+    let createTask = try await client.updateOrCreateDynamicSearchRule(
+      uid: ruleUid,
+      ruleParams: DynamicSearchRuleParams(active: true, actions: initialActions)
+    )
+    _ = try await client.waitForTask(task: createTask)
+
+    let deleteAllTask = try await client.deleteAllDynamicSearchRules()
+    XCTAssertEqual(deleteAllTask.type, .dynamicSearchRuleClear)
+    let deletedAll = try await client.waitForTask(task: deleteAllTask)
+    XCTAssertEqual(deletedAll.status, .succeeded)
+    XCTAssertEqual(deletedAll.type, .dynamicSearchRuleClear)
+
+    let remaining = try await client.listDynamicSearchRules()
+    XCTAssertEqual(remaining.total, 0)
+    XCTAssertTrue(remaining.results.isEmpty)
+  }
+
   private func waitForResult<Value>(
     _ description: String,
     _ operation: (@escaping (Result<Value, Swift.Error>) -> Void) -> Void

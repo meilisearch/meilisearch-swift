@@ -43,4 +43,13 @@ class TasksTests: XCTestCase {
     let encoded = try JSONEncoder().encode(decoded)
     XCTAssertEqual(String(data: encoded, encoding: .utf8), "\"dsrUpdate\"")
   }
+
+  func testDynamicSearchRuleClearTaskTypeRoundTrip() throws {
+    let decoded: TaskType = try decodeJSON(from: "\"dsrClear\"")
+    XCTAssertEqual(decoded, .dynamicSearchRuleClear)
+    XCTAssertEqual(decoded.description, "dsrClear")
+
+    let encoded = try JSONEncoder().encode(decoded)
+    XCTAssertEqual(String(data: encoded, encoding: .utf8), "\"dsrClear\"")
+  }
 }

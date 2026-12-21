@@ -426,6 +426,25 @@ class DynamicSearchRulesTests: XCTestCase {
     XCTAssertEqual(session.nextDataTask.request?.url?.path, "/dynamic-search-rules/black-friday")
   }
 
+  func testDeleteAllDynamicSearchRulesUsesDeleteAndDecodesTask() async throws {
+    session.pushData("""
+      {
+        "taskUid": 153,
+        "indexUid": ".meili_dsr",
+        "status": "enqueued",
+        "type": "dsrClear",
+        "enqueuedAt": "2026-12-21T10:36:58.007593Z"
+      }
+      """, code: 202)
+
+    let task = try await client.deleteAllDynamicSearchRules()
+
+    XCTAssertEqual(task.taskUid, 153)
+    XCTAssertEqual(task.type, .dynamicSearchRuleClear)
+    XCTAssertEqual(session.nextDataTask.request?.httpMethod, "DELETE")
+    XCTAssertEqual(session.nextDataTask.request?.url?.path, "/dynamic-search-rules")
+  }
+
   func testDynamicSearchRuleActionsRoundTripServerValues() throws {
     // `actions` as returned by Meilisearch v1.58.0 for each form it accepts.
     let serverValues = [

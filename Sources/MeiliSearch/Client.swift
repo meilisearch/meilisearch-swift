@@ -377,6 +377,17 @@ public struct MeiliSearch {
     dynamicSearchRules.delete(uid: uid, completion)
   }
 
+  /**
+   Delete all dynamic search rules.
+
+   - parameter completion: The completion closure returns the enqueued task or an error.
+   */
+  public func deleteAllDynamicSearchRules(
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void
+  ) {
+    dynamicSearchRules.deleteAll(completion)
+  }
+
   // MARK: Stats
 
   /**

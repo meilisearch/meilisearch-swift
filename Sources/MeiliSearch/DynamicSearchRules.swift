@@ -98,7 +98,18 @@ struct DynamicSearchRules {
     uid: String,
     _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void
   ) {
-    request.delete(api: "/dynamic-search-rules/\(uid)") { result in
+    delete(api: "/dynamic-search-rules/\(uid)", completion)
+  }
+
+  func deleteAll(_ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void) {
+    delete(api: "/dynamic-search-rules", completion)
+  }
+
+  private func delete(
+    api: String,
+    _ completion: @escaping (Result<TaskInfo, Swift.Error>) -> Void
+  ) {
+    request.delete(api: api) { result in
       switch result {
       case .success(let data):
         guard let data = data else {

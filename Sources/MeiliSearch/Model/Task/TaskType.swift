@@ -16,6 +16,7 @@ public enum TaskType: Codable, Equatable, LosslessStringConvertible {
   case taskDeletion
   case snapshotCreation
   case dynamicSearchRuleUpdate
+  case dynamicSearchRuleClear
 
   // Captures task types which are not currently known by the Swift package.
   // This allows for a future proofing should the MeiliSearch executable introduce new values.
@@ -52,6 +53,8 @@ public enum TaskType: Codable, Equatable, LosslessStringConvertible {
       self = .snapshotCreation
     case "dsrUpdate":
       self = .dynamicSearchRuleUpdate
+    case "dsrClear":
+      self = .dynamicSearchRuleClear
     default:
       self = .unknown(rawValue)
     }
@@ -95,6 +98,8 @@ public enum TaskType: Codable, Equatable, LosslessStringConvertible {
       return "snapshotCreation"
     case .dynamicSearchRuleUpdate:
       return "dsrUpdate"
+    case .dynamicSearchRuleClear:
+      return "dsrClear"
     case .unknown(let unknownTaskTypeValue):
       return unknownTaskTypeValue
     }

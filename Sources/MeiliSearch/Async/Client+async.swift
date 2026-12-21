@@ -242,6 +242,17 @@ extension MeiliSearch {
   }
 
   /**
+   See `deleteAllDynamicSearchRules(_:)`
+   */
+  public func deleteAllDynamicSearchRules() async throws -> TaskInfo {
+    try await withCheckedThrowingContinuation { continuation in
+      self.deleteAllDynamicSearchRules { result in
+        continuation.resume(with: result)
+      }
+    }
+  }
+
+  /**
    See `allStats(_:)`
    */
   public func allStats() async throws -> AllStats {
