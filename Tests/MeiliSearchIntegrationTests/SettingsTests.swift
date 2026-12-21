@@ -107,7 +107,8 @@ class SettingsTests: XCTestCase {
       searchCutoffMs: nil,
       facetSearch: true,
       prefixSearch: "indexingTime",
-      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha]),
+      wordPosition: WordPositionResult(enabled: true)
     )
   }
 
@@ -1063,6 +1064,31 @@ class SettingsTests: XCTestCase {
     }
   }
 
+  // MARK: Word Position
+
+  func testWordPosition() async throws {
+    do { // GET
+      let currentValue = try await self.index.getWordPosition()
+      XCTAssertTrue(currentValue.enabled) // default value
+    }
+
+    do { // PATCH
+      let taskInfo = try await self.index.updateWordPosition(WordPosition(enabled: false))
+      _ = try await self.client.waitForTask(task: taskInfo)
+
+      let newValue = try await self.index.getWordPosition()
+      XCTAssertFalse(newValue.enabled)
+    }
+
+    do { // DELETE
+      let taskInfo = try await self.index.resetWordPosition()
+      _ = try await self.client.waitForTask(task: taskInfo)
+
+      let newValue = try await self.index.getWordPosition()
+      XCTAssertTrue(newValue.enabled) // default value
+    }
+  }
+
   // MARK: Stop words
 
   func testGetStopWords() {
@@ -1422,7 +1448,8 @@ class SettingsTests: XCTestCase {
       searchCutoffMs: 200,
       facetSearch: true,
       prefixSearch: "indexingTime",
-      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha]),
+      wordPosition: WordPositionResult(enabled: true)
     )
 
     let expectation = XCTestExpectation(description: "Update settings")
@@ -1527,7 +1554,8 @@ class SettingsTests: XCTestCase {
       searchCutoffMs: nil,
       facetSearch: true,
       prefixSearch: "indexingTime",
-      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha])
+      faceting: .init(maxValuesPerFacet: 100, sortFacetValuesBy: ["*": .alpha]),
+      wordPosition: WordPositionResult(enabled: true)
     )
 
     self.index.updateSettings(newSettings) { result in
